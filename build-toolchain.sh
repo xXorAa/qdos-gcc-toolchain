@@ -3,9 +3,15 @@
 qdos_prefix=${1:-/usr/local/qdos}
 
 git clone --depth=1 https://github.com/xXorAa/qdos-gcc-2.95.3
+rm -rf qdos-gcc-2.95.3/.git
 git clone --depth=1 https://github.com/xXorAa/qdos-gcc-extra-tools
+rm -rf qdos-gcc-extra-tools/.git
 git clone --depth=1 https://github.com/xXorAa/qdos-libc
+rm -rf qdos-libc/.git
+git clone --depth=1 https://github.com/xXorAa/qmac-portable
+rm -rf qmac-portable/.git
 git clone --depth=1 https://codeberg.org/stronnag/xtc68
+rm -rf xtc68/.git
 
 (
   cd qdos-libc
@@ -22,6 +28,14 @@ git clone --depth=1 https://codeberg.org/stronnag/xtc68
   ninja -C build
 
   sudo ninja -C build install
+)
+
+(
+  cd qmac-portable
+
+  make
+
+  sudo PREFIX="$qdos_prefix" make install
 )
 
 (
