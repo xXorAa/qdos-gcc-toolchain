@@ -2,6 +2,19 @@
 
 qdos_prefix=${1:-/usr/local/qdos}
 
+install_command() {
+  install_dir=$qdos_prefix
+  while [ ! -e "$install_dir" ]; do
+    install_dir=$(dirname -- "$install_dir")
+  done
+
+  if [ -w "$install_dir" ] && [ -x "$install_dir" ]; then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
+
 git clone --depth=1 https://github.com/xXorAa/qdos-gcc-2.95.3
 rm -rf qdos-gcc-2.95.3/.git
 git clone --depth=1 https://github.com/xXorAa/qdos-gcc-extra-tools
@@ -16,9 +29,8 @@ rm -rf xtc68/.git
 (
   cd qdos-libc
 
-  sudo PREFIX="$qdos_prefix" make install-includes
-  #sudo rm -rf "$qdos_prefix/include"
-  sudo ln -sf "$qdos_prefix/share/qdos/include" "$qdos_prefix/include"
+  install_command env PREFIX="$qdos_prefix" make install-includes
+  install_command ln -sf "$qdos_prefix/share/qdos/include" "$qdos_prefix/include"
 )
 
 (
@@ -27,7 +39,7 @@ rm -rf xtc68/.git
   meson setup build --strip --prefix="$qdos_prefix"
   ninja -C build
 
-  sudo ninja -C build install
+  install_command ninja -C build install
 )
 
 (
@@ -35,7 +47,7 @@ rm -rf xtc68/.git
 
   make
 
-  sudo PREFIX="$qdos_prefix" make install
+  install_command env PREFIX="$qdos_prefix" make install
 )
 
 (
@@ -44,7 +56,7 @@ rm -rf xtc68/.git
   ./configure --prefix="$qdos_prefix"
 
   make
-  sudo make install
+  install_command make install
 )
 
 (
@@ -60,7 +72,7 @@ rm -rf xtc68/.git
   CC="gcc --std=gnu89" ../qdos-gcc-2.95.3/configure --prefix="$qdos_prefix" --target=qdos
   make
 
-  sudo make install
+  install_command make install
 )
 
 (
@@ -69,5 +81,5 @@ rm -rf xtc68/.git
   export PATH="$qdos_prefix/bin:$PATH"
 
   PREFIX="$qdos_prefix" make
-  sudo PREFIX="$qdos_prefix" make install
+  install_command env PREFIX="$qdos_prefix" make install
 )

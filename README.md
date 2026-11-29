@@ -9,7 +9,7 @@ the QDOS C library and headers, QDOS GCC extra tools, QMAC Portable, and XTC68.
 - A Unix-like build host with a POSIX shell, Git, a host GCC, and Make
 - Meson and Ninja
 - Network access to GitHub and Codeberg to fetch the component sources
-- Permission to use `sudo` for the install steps, including with a custom prefix
+- Permission to use `sudo` if the installation directory requires elevated access
 
 ## Build and install
 
@@ -21,7 +21,9 @@ sources and creates build directories in the current directory.
 ```
 
 The default installation prefix is `/usr/local/qdos`. To choose another
-location, pass an absolute path as the first argument.
+location, pass an absolute path as the first argument. The script installs
+without `sudo` when you can write to and access the prefix, or its nearest
+existing parent if the prefix has yet to be created.
 
 ```sh
 ./build-toolchain.sh /opt/qdos
