@@ -3,12 +3,14 @@
 Build and install a cross-development toolchain for Sinclair QL programs
 targeting QDOS. The build combines GCC 2.95.3 configured for the `qdos` target,
 the QDOS C library and headers, c68-libcurse, QDOS GCC extra tools, QMAC
-Portable, XTC68, and `qltools` for accessing QL floppy disks and disk images.
+Portable, XTC68, `qltools` for accessing QL floppy disks and disk images, and
+`qlzip` for creating ZIP archives with QDOS metadata.
 
 ## Requirements
 
 - A Unix-like build host with a POSIX shell, Git, a host GCC, and Make
 - Meson, Ninja, and gperf
+- The bzip2 development library for the Linux `qlzip` build
 - Network access to GitHub and Codeberg to fetch the component sources
 - Permission to use `sudo` if the installation directory requires elevated access
 
@@ -51,6 +53,7 @@ The script builds a Linux toolchain under `build-native` to generate the QDOS
 libraries, then installs the 64-bit Windows executables, QDOS libraries, and
 headers under `./qdos-windows`. To select a different output directory, pass an
 absolute path after `--mingw`. Wine is optional for testing the Windows tools.
+The Windows build of `qlzip` has ZIP encryption disabled.
 
 Copy the entire installation directory to Windows and add its `bin` directory
 to `PATH`. For example, to compile and link a C program for QDOS:
@@ -65,7 +68,7 @@ This writes the QDOS executable `hello.exe`.
 
 Set `QDOS_SOURCE_ROOT` to the directory containing sibling checkouts named
 `gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `libcurse`, `qmac-portable`,
-`qltools`, and `xtc68`. Run the script from a fresh toolchain checkout or an
+`qltools`, `qlzip`, and `xtc68`. Run the script from a fresh toolchain checkout or an
 empty build directory. This mode uses GNU tar to copy the working files,
 including local edits and untracked files that Git does not ignore.
 
