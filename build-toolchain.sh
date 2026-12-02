@@ -65,6 +65,7 @@ fetch_source() {
 fetch_source https://github.com/xXorAa/qdos-gcc-2.95.3 qdos-gcc-2.95.3 gcc-2.95.3
 fetch_source https://github.com/xXorAa/qdos-gcc-extra-tools qdos-gcc-extra-tools qdos-gcc-extra-tools
 fetch_source https://github.com/xXorAa/qdos-libc qdos-libc libc-4.24.5
+fetch_source https://github.com/xXorAa/c68-libcurse c68-libcurse libcurse
 fetch_source https://github.com/xXorAa/qmac-portable qmac-portable qmac-portable
 fetch_source https://codeberg.org/stronnag/xtc68 xtc68 xtc68
 
@@ -109,6 +110,12 @@ build_native() {
     export PATH="$native_prefix/bin:$PATH"
     make PREFIX="$native_prefix"
     install_command "$native_prefix" env PREFIX="$native_prefix" make install
+  )
+  (
+    cd c68-libcurse
+    export PATH="$native_prefix/bin:$PATH"
+    make -f Makefile.unix CC=qdos-gcc CPP=qdos-cpp PREFIX="$native_prefix"
+    install_command "$native_prefix" make -f Makefile.unix PREFIX="$native_prefix" install
   )
 }
 
