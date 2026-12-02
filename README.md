@@ -7,7 +7,7 @@ the QDOS C library and headers, QDOS GCC extra tools, QMAC Portable, and XTC68.
 ## Requirements
 
 - A Unix-like build host with a POSIX shell, Git, a host GCC, and Make
-- Meson and Ninja
+- Meson, Ninja, and gperf
 - Network access to GitHub and Codeberg to fetch the component sources
 - Permission to use `sudo` if the installation directory requires elevated access
 
@@ -29,11 +29,46 @@ existing parent if the prefix has yet to be created.
 ./build-toolchain.sh /opt/qdos
 ```
 
-The script fetches the current default branch of each component. Use a fresh
-checkout for a rebuild because the script leaves its source and build
-directories in place.
+The script fetches the current default branch of each component on every run.
+On a rebuild, it force-checks out the fetched commit in each existing component
+clone, discarding local tracked edits, and reuses the build directories.
 
-## Use the toolchain
+## Cross-compile for Windows with MinGW-w64
+
+On Linux, install the `x86_64-w64-mingw32` C and C++ compilers and binutils.
+From a fresh checkout at a path without spaces, run:
+
+```sh
+./build-toolchain.sh --mingw
+```
+
+The script builds a Linux toolchain under `build-native` to generate the QDOS
+libraries, then installs the 64-bit Windows executables, QDOS libraries, and
+headers under `./qdos-windows`. To select a different output directory, pass an
+absolute path after `--mingw`. Wine is optional for testing the Windows tools.
+
+Copy the entire installation directory to Windows and add its `bin` directory
+to `PATH`. For example, to compile and link a C program for QDOS:
+
+```powershell
+qdos-gcc.exe -m68000 hello.c -o hello
+```
+
+This writes the QDOS executable `hello.exe`.
+
+## Build with local component changes
+
+Set `QDOS_SOURCE_ROOT` to the directory containing sibling checkouts named
+`gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `qmac-portable`, and
+`xtc68`. Run the script from a fresh toolchain checkout or an empty build
+directory. This mode uses GNU tar to copy the working files, including local
+edits and untracked files that Git does not ignore.
+
+```sh
+QDOS_SOURCE_ROOT=/path/to/toolchain-checkouts /path/to/build-toolchain.sh --mingw
+```
+
+## Use the toolchain on Linux
 
 Add the installed tools to your shell's `PATH`. Adjust the path if you used a
 custom prefix.
