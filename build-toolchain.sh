@@ -67,6 +67,7 @@ fetch_source https://github.com/xXorAa/qdos-gcc-extra-tools qdos-gcc-extra-tools
 fetch_source https://github.com/xXorAa/qdos-libc qdos-libc libc-4.24.5
 fetch_source https://github.com/xXorAa/c68-libcurse c68-libcurse libcurse
 fetch_source https://github.com/xXorAa/qmac-portable qmac-portable qmac-portable
+fetch_source https://github.com/SinclairQL/qltools qltools qltools
 fetch_source https://codeberg.org/stronnag/xtc68 xtc68 xtc68
 
 # Use the checked-in parser sources.
@@ -124,6 +125,8 @@ rm -rf -- build-native
 mkdir build-native
 if ! "$mingw"; then
   build_native "$qdos_prefix" build-native
+  make -B -C qltools unix
+  install_command "$qdos_prefix" install -m 755 qltools/Unix/qltools "$qdos_prefix/bin/qltools"
   exit
 fi
 
@@ -143,6 +146,9 @@ make -C qmac-portable CC="$mingw_host-gcc" EXEEXT=.exe clean
 make -C qmac-portable CC="$mingw_host-gcc" EXEEXT=.exe
 install_command "$qdos_prefix" make -C qmac-portable CC="$mingw_host-gcc" EXEEXT=.exe \
   PREFIX="$qdos_prefix" install
+
+make -B -C qltools CC="$mingw_host-gcc" win7
+install_command "$qdos_prefix" install -m 755 qltools/Win7/qltools.exe "$qdos_prefix/bin/qltools.exe"
 
 build_triplet=$(sh qdos-gcc-2.95.3/config.guess)
 (

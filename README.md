@@ -3,7 +3,7 @@
 Build and install a cross-development toolchain for Sinclair QL programs
 targeting QDOS. The build combines GCC 2.95.3 configured for the `qdos` target,
 the QDOS C library and headers, c68-libcurse, QDOS GCC extra tools, QMAC
-Portable, and XTC68.
+Portable, XTC68, and `qltools` for accessing QL floppy disks and disk images.
 
 ## Requirements
 
@@ -64,10 +64,10 @@ This writes the QDOS executable `hello.exe`.
 ## Build with local component changes
 
 Set `QDOS_SOURCE_ROOT` to the directory containing sibling checkouts named
-`gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `libcurse`, `qmac-portable`, and
-`xtc68`. Run the script from a fresh toolchain checkout or an empty build
-directory. This mode uses GNU tar to copy the working files, including local
-edits and untracked files that Git does not ignore.
+`gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `libcurse`, `qmac-portable`,
+`qltools`, and `xtc68`. Run the script from a fresh toolchain checkout or an
+empty build directory. This mode uses GNU tar to copy the working files,
+including local edits and untracked files that Git does not ignore.
 
 ```sh
 QDOS_SOURCE_ROOT=/path/to/toolchain-checkouts /path/to/build-toolchain.sh --mingw
