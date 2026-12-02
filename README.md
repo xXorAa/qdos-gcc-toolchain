@@ -32,7 +32,8 @@ existing parent if the prefix has yet to be created.
 
 The script fetches the current default branch of each component on every run.
 On a rebuild, it force-checks out the fetched commit in each existing component
-clone, discarding local tracked edits, and reuses the build directories.
+clone, discarding local tracked edits. It recreates `build-native` before each
+build and also recreates `build-mingw` when building with `--mingw`.
 
 The build installs `libcurses.a` under `share/qdos/lib` and `curses.h` and
 `term.h` under `share/qdos/include` for both Linux and Windows toolchains.

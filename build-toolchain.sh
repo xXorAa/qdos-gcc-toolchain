@@ -89,6 +89,7 @@ build_native() {
   ninja -C "$native_build/xtc68"
   install_command "$native_prefix" meson install -C "$native_build/xtc68" --no-rebuild
 
+  make -C qmac-portable clean
   make -C qmac-portable
   install_command "$native_prefix" make -C qmac-portable PREFIX="$native_prefix" install
 
@@ -119,13 +120,15 @@ build_native() {
   )
 }
 
+rm -rf -- build-native
+mkdir build-native
 if ! "$mingw"; then
-  mkdir -p build-native
   build_native "$qdos_prefix" build-native
   exit
 fi
 
-mkdir -p build-native build-mingw
+rm -rf -- build-mingw
+mkdir build-mingw
 bootstrap_prefix="$work_dir/build-native/prefix"
 build_native "$bootstrap_prefix" build-native
 
@@ -136,7 +139,7 @@ meson setup build-mingw/xtc68 xtc68 \
 ninja -C build-mingw/xtc68
 install_command "$qdos_prefix" meson install -C build-mingw/xtc68 --no-rebuild
 
-make -C qmac-portable clean
+make -C qmac-portable CC="$mingw_host-gcc" EXEEXT=.exe clean
 make -C qmac-portable CC="$mingw_host-gcc" EXEEXT=.exe
 install_command "$qdos_prefix" make -C qmac-portable CC="$mingw_host-gcc" EXEEXT=.exe \
   PREFIX="$qdos_prefix" install
