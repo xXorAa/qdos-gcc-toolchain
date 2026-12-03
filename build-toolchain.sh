@@ -43,10 +43,12 @@ fetch_source() {
   destination=$2
 
   if [ -z "${QDOS_SOURCE_ROOT:-}" ]; then
+    ref=${4:+refs/heads/$4}
     if [ -e "$destination/.git" ]; then
-      # Fetch the remote's current default branch, including after a branch rename.
-      git -C "$destination" fetch "$url" HEAD
+      git -C "$destination" fetch "$url" "${ref:-HEAD}"
       git -C "$destination" checkout --detach --force FETCH_HEAD
+    elif [ -n "$ref" ]; then
+      git clone --depth=1 --branch "$4" "$url" "$destination"
     else
       git clone --depth=1 "$url" "$destination"
     fi
@@ -57,7 +59,7 @@ fetch_source() {
   mkdir "$destination"
   snapshot="$work_dir/$destination/.source-snapshot"
   git -C "$source" ls-files --cached --others --exclude-standard -z > "$snapshot.files"
-  tar -C "$source" -cf "$snapshot.tar" --null -T "$snapshot.files"
+  tar -C "$source" --exclude=.git -cf "$snapshot.tar" --null -T "$snapshot.files"
   tar -C "$destination" -xf "$snapshot.tar"
   rm "$snapshot.files" "$snapshot.tar"
 }
@@ -69,7 +71,20 @@ fetch_source https://github.com/xXorAa/c68-libcurse c68-libcurse libcurse
 fetch_source https://github.com/xXorAa/qmac-portable qmac-portable qmac-portable
 fetch_source https://github.com/SinclairQL/qltools qltools qltools
 fetch_source https://github.com/xXorAa/qlzip qlzip qlzip
+fetch_source https://github.com/xXorAa/qxltool qxltool qxltool
+# The MCP bridge is on this upstream branch.
+fetch_source https://github.com/SinclairQL/sQLux sQLux sQLux mcp-bridge
 fetch_source https://codeberg.org/stronnag/xtc68 xtc68 xtc68
+
+if [ -z "${QDOS_SOURCE_ROOT:-}" ]; then
+  git -C sQLux submodule update --init --recursive --depth=1
+fi
+
+# Upstream derives the version from Git, or reads version.h in a source snapshot.
+if [ -n "${QDOS_SOURCE_ROOT:-}" ] && [ ! -f qxltool/version.h ]; then
+  qxltool_version=$(git -C "$QDOS_SOURCE_ROOT/qxltool" rev-parse --short HEAD)
+  printf '#define VERSION "%s"\n' "$qxltool_version" > qxltool/version.h
+fi
 
 # Use the checked-in parser sources.
 touch qdos-gcc-2.95.3/gcc/c-parse.y
@@ -130,6 +145,13 @@ if ! "$mingw"; then
   install_command "$qdos_prefix" install -m 755 qltools/Unix/qltools "$qdos_prefix/bin/qltools"
   make -B -C qlzip -f qdos/Makefile.qlzip
   install_command "$qdos_prefix" install -m 755 qlzip/qlzip "$qdos_prefix/bin/qlzip"
+  (cd qxltool/Unix && ../configure && make -B)
+  install_command "$qdos_prefix" install -m 755 qxltool/Unix/qxltool "$qdos_prefix/bin/qxltool"
+  cmake -S sQLux -B build-native/sqlux -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$qdos_prefix"
+  cmake --build build-native/sqlux
+  install_command "$qdos_prefix" cmake --install build-native/sqlux
+  install_command "$qdos_prefix" install -m 755 sQLux/tools/sqlux-mcp.py "$qdos_prefix/bin/sqlux-mcp.py"
   exit
 fi
 
@@ -157,6 +179,20 @@ install_command "$qdos_prefix" install -m 755 qltools/Win7/qltools.exe "$qdos_pr
 make -B -C qlzip -f qdos/Makefile.qlzip-mingw \
   CC="$mingw_host-gcc -DNO_CRYPT -DIZ_PWLEN=80" E=.exe zip.exe
 install_command "$qdos_prefix" install -m 755 qlzip/qlzip.exe "$qdos_prefix/bin/qlzip.exe"
+
+(
+  cd qxltool/NT
+  CC="$mingw_host-gcc" ../configure --host="$mingw_host" --without-readline
+  make -B
+)
+install_command "$qdos_prefix" install -m 755 qxltool/NT/qxltool.exe "$qdos_prefix/bin/qxltool.exe"
+
+cmake -S sQLux -B build-mingw/sqlux -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$work_dir/sQLux/Toolchain-mingw-w64-x86_64.cmake" \
+  -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$qdos_prefix"
+cmake --build build-mingw/sqlux
+install_command "$qdos_prefix" cmake --install build-mingw/sqlux
 
 build_triplet=$(sh qdos-gcc-2.95.3/config.guess)
 (

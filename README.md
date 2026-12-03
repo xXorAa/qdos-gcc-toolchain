@@ -3,14 +3,16 @@
 Build and install a cross-development toolchain for Sinclair QL programs
 targeting QDOS. The build combines GCC 2.95.3 configured for the `qdos` target,
 the QDOS C library and headers, c68-libcurse, QDOS GCC extra tools, QMAC
-Portable, XTC68, `qltools` for accessing QL floppy disks and disk images, and
-`qlzip` for creating ZIP archives with QDOS metadata.
+Portable, XTC68, `qltools` for QL floppy disks, `qlzip` for ZIP archives with
+QDOS metadata, `qxltool` for QXL/WIN disk images, and the sQLux emulator.
 
 ## Requirements
 
 - A Unix-like build host with a POSIX shell, Git, a host GCC, and Make
-- Meson, Ninja, and gperf
+- Meson, Ninja, CMake, and gperf
+- SDL2 development files for sQLux and Python 3 to run its MCP launcher
 - The bzip2 development library for the Linux `qlzip` build
+- The zlib development library for the Linux `qxltool` build
 - Network access to GitHub and Codeberg to fetch the component sources
 - Permission to use `sudo` if the installation directory requires elevated access
 
@@ -32,7 +34,8 @@ existing parent if the prefix has yet to be created.
 ./build-toolchain.sh /opt/qdos
 ```
 
-The script fetches the current default branch of each component on every run.
+The script fetches each component on every run. It uses the `mcp-bridge`
+branch for sQLux and the default branch for the other components.
 On a rebuild, it force-checks out the fetched commit in each existing component
 clone, discarding local tracked edits. It recreates `build-native` before each
 build and also recreates `build-mingw` when building with `--mingw`.
@@ -42,7 +45,8 @@ The build installs `libcurses.a` under `share/qdos/lib` and `curses.h` and
 
 ## Cross-compile for Windows with MinGW-w64
 
-On Linux, install the `x86_64-w64-mingw32` C and C++ compilers and binutils.
+On Linux, install the `x86_64-w64-mingw32` C and C++ compilers and binutils,
+and the static zlib, SDL2, and libiconv development libraries for that target.
 From a fresh checkout at a path without spaces, run:
 
 ```sh
@@ -54,6 +58,7 @@ libraries, then installs the 64-bit Windows executables, QDOS libraries, and
 headers under `./qdos-windows`. To select a different output directory, pass an
 absolute path after `--mingw`. Wine is optional for testing the Windows tools.
 The Windows build of `qlzip` has ZIP encryption disabled.
+sQLux's MCP bridge is available in the Linux build.
 
 Copy the entire installation directory to Windows and add its `bin` directory
 to `PATH`. For example, to compile and link a C program for QDOS:
@@ -68,9 +73,11 @@ This writes the QDOS executable `hello.exe`.
 
 Set `QDOS_SOURCE_ROOT` to the directory containing sibling checkouts named
 `gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `libcurse`, `qmac-portable`,
-`qltools`, `qlzip`, and `xtc68`. Run the script from a fresh toolchain checkout or an
-empty build directory. This mode uses GNU tar to copy the working files,
-including local edits and untracked files that Git does not ignore.
+`qltools`, `qlzip`, `qxltool`, `sQLux`, and `xtc68`. Use an sQLux checkout with
+the MCP bridge and initialized submodules. Run the script from a fresh
+toolchain checkout or an empty build directory. This mode uses GNU tar to copy
+the working files, including local edits and untracked files that Git does not
+ignore.
 
 ```sh
 QDOS_SOURCE_ROOT=/path/to/toolchain-checkouts /path/to/build-toolchain.sh --mingw
@@ -84,4 +91,14 @@ custom prefix.
 ```sh
 export PATH="/usr/local/qdos/bin:$PATH"
 qdos-gcc --version
+```
+
+## Run sQLux through MCP
+
+The Linux install provides `bin/sqlux`, `bin/sqlux-mcp`, and
+`bin/sqlux-mcp.py`. Configure your MCP client to launch the stdio server with
+the directory containing your `sqlux.ini`, ROMs, and device images.
+
+```sh
+/usr/local/qdos/bin/sqlux-mcp.py --cwd /path/to/ql-data /usr/local/qdos/bin/sqlux -f sqlux.ini
 ```
