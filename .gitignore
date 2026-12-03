@@ -1,0 +1,16 @@
+# Build directories and default Windows installation
+/build-native/
+/build-mingw/
+/qdos-windows/
+
+# Component checkouts and source snapshots
+/c68-libcurse/
+/qdos-gcc-2.95.3/
+/qdos-gcc-extra-tools/
+/qdos-libc/
+/qltools/
+/qlzip/
+/qmac-portable/
+/qxltool/
+/sQLux/
+/xtc68/
