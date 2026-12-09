@@ -75,6 +75,9 @@ fetch_source https://github.com/xXorAa/qxltool qxltool qxltool
 # The MCP bridge is on this upstream branch.
 fetch_source https://github.com/SinclairQL/sQLux sQLux sQLux mcp-bridge
 fetch_source https://codeberg.org/stronnag/xtc68 xtc68 xtc68
+if ! "$mingw"; then
+  fetch_source https://github.com/xXorAa/make-q68-image make-q68-image make-q68-image
+fi
 
 if [ -z "${QDOS_SOURCE_ROOT:-}" ]; then
   git -C sQLux submodule update --init --recursive --depth=1
@@ -147,6 +150,8 @@ if ! "$mingw"; then
   install_command "$qdos_prefix" install -m 755 qlzip/qlzip "$qdos_prefix/bin/qlzip"
   (cd qxltool/Unix && ../configure && make -B)
   install_command "$qdos_prefix" install -m 755 qxltool/Unix/qxltool "$qdos_prefix/bin/qxltool"
+  make -B -C make-q68-image
+  install_command "$qdos_prefix" install -m 755 make-q68-image/make-q68-image "$qdos_prefix/bin/make-q68-image"
   cmake -S sQLux -B build-native/sqlux -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$qdos_prefix"
   cmake --build build-native/sqlux

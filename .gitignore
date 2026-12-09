@@ -5,6 +5,7 @@
 
 # Component checkouts and source snapshots
 /c68-libcurse/
+/make-q68-image/
 /qdos-gcc-2.95.3/
 /qdos-gcc-extra-tools/
 /qdos-libc/

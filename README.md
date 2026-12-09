@@ -5,6 +5,8 @@ targeting QDOS. The build combines GCC 2.95.3 configured for the `qdos` target,
 the QDOS C library and headers, c68-libcurse, QDOS GCC extra tools, QMAC
 Portable, XTC68, `qltools` for QL floppy disks, `qlzip` for ZIP archives with
 QDOS metadata, `qxltool` for QXL/WIN disk images, and the sQLux emulator.
+The Linux installation also includes [make-q68-image](https://github.com/xXorAa/make-q68-image)
+for creating Q68 and QL-SD SD card images.
 
 ## Requirements
 
@@ -75,9 +77,10 @@ Set `QDOS_SOURCE_ROOT` to the directory containing sibling checkouts named
 `gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `libcurse`, `qmac-portable`,
 `qltools`, `qlzip`, `qxltool`, `sQLux`, and `xtc68`. Use an sQLux checkout with
 the MCP bridge and initialized submodules. Run the script from a fresh
-toolchain checkout or an empty build directory. This mode uses GNU tar to copy
-the working files, including local edits and untracked files that Git does not
-ignore.
+toolchain checkout or an empty build directory. The toolchain build script uses
+GNU tar to copy these checkouts, including local edits and untracked files
+that Git does not ignore. For a Linux installation, also include a sibling
+checkout named `make-q68-image`.
 
 ```sh
 QDOS_SOURCE_ROOT=/path/to/toolchain-checkouts /path/to/build-toolchain.sh --mingw
@@ -92,6 +95,15 @@ custom prefix.
 export PATH="/usr/local/qdos/bin:$PATH"
 qdos-gcc --version
 ```
+
+`make-q68-image` uses its bundled FatFs library to create SD card images.
+To create an image with a FAT32 partition, run:
+
+```sh
+make-q68-image 1G qlsd.img /path/to/image-files
+```
+
+Pass a second directory to add a FAT16 partition populated from that directory.
 
 ## Run sQLux through MCP
 
