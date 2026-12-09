@@ -1,8 +1,9 @@
 # QDOS GCC toolchain
 
 Build and install a cross-development toolchain for Sinclair QL programs
-targeting QDOS. The build combines GCC 2.95.3 configured for the `qdos` target,
-the QDOS C library and headers, c68-libcurse, QDOS GCC extra tools, QMAC
+targeting QDOS. The build defaults to GCC 2.95.3 and also supports GCC 16.2.0
+on Linux. It includes the QDOS C library and headers, c68-libcurse,
+QDOS GCC extra tools, QMAC
 Portable, XTC68, `qltools` for QL floppy disks, `qlzip` for ZIP archives with
 QDOS metadata, `qxltool` for QXL/WIN disk images, and the sQLux emulator.
 The Linux installation also includes [make-q68-image](https://github.com/xXorAa/make-q68-image)
@@ -36,8 +37,9 @@ existing parent if the prefix has yet to be created.
 ./build-toolchain.sh /opt/qdos
 ```
 
-The script fetches each component on every run. It uses the `mcp-bridge`
-branch for sQLux and the default branch for the other components.
+The script fetches upstream sources on every run. It uses the `mcp-bridge`
+branch for sQLux, the `qdos-gcc-16.2.0` branch for GCC 16, and the default
+branch for the other components.
 On a rebuild, it force-checks out the fetched commit in each existing component
 clone, discarding local tracked edits. It recreates `build-native` before each
 build and also recreates `build-mingw` when building with `--mingw`.
@@ -45,9 +47,37 @@ build and also recreates `build-mingw` when building with `--mingw`.
 The build installs `libcurses.a` under `share/qdos/lib` and `curses.h` and
 `term.h` under `share/qdos/include` for both Linux and Windows toolchains.
 
+## Select the GCC version
+
+Use `--gcc-version 16.2.0` to install GCC 16.2.0 as `qdos-gcc` on Linux.
+Omit the option or pass `--gcc-version 2.95.3` for GCC 2.95.3.
+Use separate installation prefixes if you want both compilers available.
+
+```sh
+JOBS=12 ./build-toolchain.sh --gcc-version 16.2.0 "$HOME/qdos-gcc16"
+export PATH="$HOME/qdos-gcc16/bin:$PATH"
+qdos-gcc --version
+```
+
+GCC 16 requires a host C++ compiler, the GMP, MPFR, and MPC development
+libraries, Flex, and Bison. The socket library build also needs curl, unzip,
+patch, and access to the [QL Socket download](https://sinclairql.net/djw/internet/index.html).
+The script builds a freestanding GCC 16 `libgcc.a` in QDOS SROFF format, then
+builds the QDOS C library, curses, and C68 socket library with GCC 16. It
+installs `libsocket.a` under `share/qdos/lib` and the matching headers under
+`share/qdos/include`.
+GCC 16 supports 68000 C with software floating point. The target patch
+disables LTO, exceptions, PIC, and separate function and data sections.
+
+For older C projects such as Wander and QDOS IRC, use
+`CC='qdos-gcc -std=gnu89'` when invoking Make. QDOS IRC also needs the SDK's
+`libcurses.a` and `libsocket.a`. Check the QDOS linker diagnostics as well as
+Make's exit status, since `qld` can return success after reporting link errors.
+
 ## Cross-compile for Windows with MinGW-w64
 
-On Linux, install the `x86_64-w64-mingw32` C and C++ compilers and binutils,
+The MinGW build supports GCC 2.95.3. On Linux, install the
+`x86_64-w64-mingw32` C and C++ compilers and binutils,
 and the static zlib, SDL2, and libiconv development libraries for that target.
 From a fresh checkout at a path without spaces, run:
 
@@ -70,21 +100,6 @@ qdos-gcc.exe -m68000 hello.c -o hello
 ```
 
 This writes the QDOS executable `hello.exe`.
-
-## Build with local component changes
-
-Set `QDOS_SOURCE_ROOT` to the directory containing sibling checkouts named
-`gcc-2.95.3`, `qdos-gcc-extra-tools`, `libc-4.24.5`, `libcurse`, `qmac-portable`,
-`qltools`, `qlzip`, `qxltool`, `sQLux`, and `xtc68`. Use an sQLux checkout with
-the MCP bridge and initialized submodules. Run the script from a fresh
-toolchain checkout or an empty build directory. The toolchain build script uses
-GNU tar to copy these checkouts, including local edits and untracked files
-that Git does not ignore. For a Linux installation, also include a sibling
-checkout named `make-q68-image`.
-
-```sh
-QDOS_SOURCE_ROOT=/path/to/toolchain-checkouts /path/to/build-toolchain.sh --mingw
-```
 
 ## Use the toolchain on Linux
 
