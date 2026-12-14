@@ -1,10 +1,10 @@
 # QDOS GCC toolchain
 
 Build and install a cross-development toolchain for Sinclair QL programs
-targeting QDOS. The build defaults to GCC 2.95.3 and also supports GCC 16.2.0
-on Linux. It includes the QDOS C library and headers, c68-libcurse,
-QDOS GCC extra tools, QMAC
-Portable, XTC68, `qltools` for QL floppy disks, `qlzip` for ZIP archives with
+targeting QDOS. The build defaults to GCC 16.2.0 on Linux and retains GCC
+2.95.3 as a legacy option. It includes the QDOS C library and headers,
+c68-libcurse, AS68, GNU Binutils with SROFF support, `qltools` for QL floppy disks,
+`qlzip` for ZIP archives with
 QDOS metadata, `qxltool` for QXL/WIN disk images, and the sQLux emulator.
 The Linux installation also includes [make-q68-image](https://github.com/xXorAa/make-q68-image)
 for creating Q68 and QL-SD SD card images.
@@ -38,8 +38,8 @@ existing parent if the prefix has yet to be created.
 ```
 
 The script fetches upstream sources on every run. It uses the `mcp-bridge`
-branch for sQLux, the `qdos-gcc-16.2.0` branch for GCC 16, and the default
-branch for the other components.
+branch for sQLux, the `qdos-gcc-16.2.0` branch for GCC 16, and the `qdos-gcc`
+branch for XTC68. It uses the default branch for the other components.
 On a rebuild, it force-checks out the fetched commit in each existing component
 clone, discarding local tracked edits. It recreates `build-native` before each
 build and also recreates `build-mingw` when building with `--mingw`.
@@ -49,30 +49,62 @@ The build installs `libcurses.a` under `share/qdos/lib` and `curses.h` and
 
 ## Select the GCC version
 
-Use `--gcc-version 16.2.0` to install GCC 16.2.0 as `qdos-gcc` on Linux.
-Omit the option or pass `--gcc-version 2.95.3` for GCC 2.95.3.
+GCC 16.2.0 is the default and is installed as `qdos-gcc` on Linux. Pass
+`--gcc-version 2.95.3` to select the legacy compiler.
 Use separate installation prefixes if you want both compilers available.
 
 ```sh
-JOBS=12 ./build-toolchain.sh --gcc-version 16.2.0 "$HOME/qdos-gcc16"
+JOBS=12 ./build-toolchain.sh "$HOME/qdos-gcc16"
 export PATH="$HOME/qdos-gcc16/bin:$PATH"
 qdos-gcc --version
 ```
 
 GCC 16 requires a host C++ compiler, the GMP, MPFR, and MPC development
-libraries, Flex, and Bison. The socket library build also needs curl, unzip,
-patch, and access to the [QL Socket download](https://sinclairql.net/djw/internet/index.html).
-The script builds a freestanding GCC 16 `libgcc.a` in QDOS SROFF format, then
-builds the QDOS C library, curses, and C68 socket library with GCC 16. It
+libraries, Flex, and Bison. It also needs the patched Binutils checkout at
+`qdos-binutils-gdb` source, which the script fetches from the
+`qdos-gcc-16.2.0` branch. It also fetches the socket library from
+[qdos-socket](https://github.com/xXorAa/qdos-socket). The script builds GNU
+`ld`, `ar`, and `ranlib` with SROFF BFD support, then
+builds a freestanding GCC 16 `libgcc.a`, the QDOS C library, curses, and the
+C68 socket library with GCC 16. AS68 assembles handwritten assembly, and the
+GCC assembler driver invokes AS68 for compiler-generated assembly. It
 installs `libsocket.a` under `share/qdos/lib` and the matching headers under
 `share/qdos/include`.
+The GCC makefiles for libc, curses, and sockets are named `Makefile.gcc`; the
+toolchain script selects them explicitly. Legacy C68 makefiles keep their
+separate filenames.
 GCC 16 supports 68000 C with software floating point. The target patch
 disables LTO, exceptions, PIC, and separate function and data sections.
 
 For older C projects such as Wander and QDOS IRC, use
 `CC='qdos-gcc -std=gnu89'` when invoking Make. QDOS IRC also needs the SDK's
-`libcurses.a` and `libsocket.a`. Check the QDOS linker diagnostics as well as
-Make's exit status, since `qld` can return success after reporting link errors.
+`libcurses.a` and `libsocket.a`. GNU `ar` uses the `elf32-m68k` archive target
+so SROFF members receive a GNU symbol index. GNU `ld` uses `m68kqdos` to write
+QDOS executable jobs. The unused `libc.rll` output has been removed from the
+GCC build; ordinary programs link the routines they need from `libc.a`.
+
+## SROFF support in GNU Binutils
+
+Build the Binutils checkout with QDOS SROFF support in a separate build
+directory. From the directory that contains `qdos-binutils-gdb` and this
+checkout:
+
+```sh
+mkdir -p build-binutils-m68k-qdos
+(cd build-binutils-m68k-qdos && ../qdos-binutils-gdb/configure \
+  --target=m68k-unknown-qdos --program-prefix=m68k-unknown-qdos- \
+  --disable-gdb --disable-sim --disable-gold --disable-nls && \
+  make all-binutils all-ld)
+```
+
+The SROFF BFD backend reads AS68 objects and GNU archives. GNU `ar` creates
+indexed archives with `--target=elf32-m68k`; GNU `ld` defaults to the
+`m68kqdos` emulation and writes QDOS jobs with an LD v1 load-time relocation
+table and an `XTcc` dataspace trailer. GAS is not used by this toolchain.
+
+The backend supports TEXT, DATA, UDATA, absolute longword relocations, and
+8-, 16-, and 32-bit PC-relative relocations. It also reads the legacy
+section-relative expressions used by the SDK.
 
 ## Cross-compile for Windows with MinGW-w64
 
