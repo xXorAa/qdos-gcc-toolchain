@@ -124,9 +124,7 @@ if [ "$gcc_version" = 16.2.0 ]; then
   fetch_source https://github.com/xXorAa/qdos-socket qdos-socket
   qdos_socket_source=$work_dir/qdos-socket
 fi
-if [ "$gcc_version" = 2.95.3 ]; then
-  fetch_source https://github.com/xXorAa/qmac-portable qmac-portable
-fi
+fetch_source https://github.com/xXorAa/qmac-portable qmac-portable
 if [ "$gcc_version" = 16.2.0 ]; then
   fetch_source https://github.com/xXorAa/qdos-binutils-gdb qdos-binutils-gdb qdos-gcc-16.2.0
   binutils_source=$work_dir/qdos-binutils-gdb
@@ -163,12 +161,10 @@ build_native() {
     "$native_build/xtc68/as68" "$native_prefix/bin/as68"
   install_command "$native_prefix" install -s -m 755 "$native_build/xtc68/slb" "$native_prefix/bin/slb"
 
-  if [ "$gcc_version" = 2.95.3 ]; then
-    make -C qmac-portable clean
-    make -C qmac-portable
-    install_command "$native_prefix" make -C qmac-portable PREFIX="$native_prefix" install
-    install_command "$native_prefix" strip "$native_prefix/bin/qmac" "$native_prefix/bin/qlink"
-  fi
+  make -C qmac-portable clean
+  make -C qmac-portable
+  install_command "$native_prefix" make -C qmac-portable PREFIX="$native_prefix" install
+  install_command "$native_prefix" strip "$native_prefix/bin/qmac" "$native_prefix/bin/qlink"
 
   mkdir -p "$native_build/extra-tools" "$native_build/gcc"
   (
