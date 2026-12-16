@@ -135,7 +135,7 @@ fetch_source https://github.com/SinclairQL/qltools qltools
 fetch_source https://github.com/xXorAa/qlzip qlzip
 fetch_source https://github.com/xXorAa/qxltool qxltool
 # The MCP bridge is on this upstream branch.
-fetch_source https://github.com/SinclairQL/sQLux sQLux mcp-bridge
+fetch_source https://github.com/SinclairQL/sQLux sQLux
 fetch_source https://github.com/xxoraa/xtc68 xtc68 qdos-gcc
 xtc68_source=$work_dir/xtc68
 if ! "$mingw"; then
