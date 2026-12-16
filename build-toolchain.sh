@@ -157,10 +157,11 @@ build_native() {
   )
 
   meson setup "$native_build/xtc68" "$xtc68_source" --strip --prefix="$native_prefix"
-  ninja -C "$native_build/xtc68" as68
+  ninja -C "$native_build/xtc68" as68 slb
   install_command "$native_prefix" install -d "$native_prefix/bin"
   install_command "$native_prefix" install -s -m 755 \
     "$native_build/xtc68/as68" "$native_prefix/bin/as68"
+  install_command "$native_prefix" install -s -m 755 "$native_build/xtc68/slb" "$native_prefix/bin/slb"
 
   if [ "$gcc_version" = 2.95.3 ]; then
     make -C qmac-portable clean
@@ -182,16 +183,22 @@ build_native() {
       install_command "$native_prefix" strip "$native_prefix/bin/qdos-as" "$native_prefix/bin/qdos-ar"
     fi
   )
+  if [ "$gcc_version" = 2.95.3 ]; then
+    install_command "$native_prefix" ln -sf qdos-ar "$native_prefix/bin/m68k-unknown-qdos-ar"
+  fi
   runtime_cc=qdos-gcc
+  runtime_arflags='--target=elf32-m68k rcs'
   if [ "$gcc_version" = 16.2.0 ]; then
     build_binutils "$native_prefix" "$work_dir/$native_build/binutils"
     build_gcc16 "$native_prefix" "$work_dir/$native_build/gcc"
     runtime_cc='qdos-gcc -std=gnu89 -fno-builtin -fcommon'
   else
+    runtime_arflags=-rc
     (
       cd "$native_build/gcc"
       CC="gcc -std=gnu89" ../../qdos-gcc-2.95.3/configure --prefix="$native_prefix" --target=qdos
-      make
+      # GCC 2.95's fixincludes fallback uses CP when autogen is unavailable.
+      make CP=cp
       install_command "$native_prefix" make 'INSTALL_PROGRAM=install -s' install
     )
   fi
@@ -200,14 +207,14 @@ build_native() {
     export PATH="$native_prefix/bin:$PATH"
     qdos-as -V -DQDOS -DAS68 -DHW_FPU -DGCC_MATH init/crt.x -o init/crt.o
     qdos-as -V -DQDOS -DAS68 -DHW_FPU -DGCC_MATH init/crespr.x -o init/crespr.o
-    make -f Makefile.gcc PREFIX="$native_prefix" CC="$runtime_cc"
+    make -f Makefile.gcc PREFIX="$native_prefix" CC="$runtime_cc" ARFLAGS="$runtime_arflags"
     install_command "$native_prefix" env PREFIX="$native_prefix" make -f Makefile.gcc install
   )
   (
     cd "$c68_libcurse_source"
     export PATH="$native_prefix/bin:$PATH"
     make -f Makefile.gcc clean
-    make -f Makefile.gcc CC="$runtime_cc" CPP=qdos-cpp PREFIX="$native_prefix"
+    make -f Makefile.gcc CC="$runtime_cc" CPP=qdos-cpp PREFIX="$native_prefix" ARFLAGS="$runtime_arflags"
     install_command "$native_prefix" make -f Makefile.gcc PREFIX="$native_prefix" install
   )
 
