@@ -4,9 +4,9 @@ Build and install a cross-development toolchain for Sinclair QL programs
 targeting QDOS. The build defaults to GCC 16.2.0 on Linux and retains GCC
 2.95.3 as a legacy option. It includes the QDOS C library and headers,
 c68-libcurse, AS68, GNU Binutils with SROFF support, `qltools` for QL floppy disks,
-`qlzip` for ZIP archives with
-QDOS metadata, `qxltool` for QXL/WIN disk images, and the sQLux emulator.
-The Linux installation also includes [make-q68-image](https://github.com/xXorAa/make-q68-image)
+`qlzip` for ZIP archives with QDOS metadata, `qxltool` for QXL/WIN disk images,
+portable QMAC/QLINK, and the sQLux emulator.
+Linux and Windows installations include [make-q68-image](https://github.com/xXorAa/make-q68-image)
 for creating Q68 and QL-SD SD card images.
 
 ## Requirements
@@ -46,6 +46,8 @@ build and also recreates `build-mingw` when building with `--mingw`.
 
 The build installs `libcurses.a` under `share/qdos/lib` and `curses.h` and
 `term.h` under `share/qdos/include` for both Linux and Windows toolchains.
+Linux installations for both GCC 2.95.3 and GCC 16.2.0 also include the
+portable `qmac` assembler and `qlink` linker under `bin`.
 
 ## Select the GCC version
 
@@ -121,6 +123,8 @@ The script builds a Linux toolchain under `build-native` to generate the QDOS
 libraries, then installs the 64-bit Windows executables, QDOS libraries, and
 headers under `./qdos-windows`. To select a different output directory, pass an
 absolute path after `--mingw`. Wine is optional for testing the Windows tools.
+The Windows tools include `make-q68-image.exe` for creating Q68 and QL-SD SD
+card images.
 The Windows build of `qlzip` has ZIP encryption disabled.
 sQLux's MCP bridge is available in the Linux build.
 

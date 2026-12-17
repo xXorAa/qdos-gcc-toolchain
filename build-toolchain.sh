@@ -136,9 +136,8 @@ fetch_source https://github.com/xXorAa/qxltool qxltool
 fetch_source https://github.com/SinclairQL/sQLux sQLux
 fetch_source https://github.com/xxoraa/xtc68 xtc68 qdos-gcc
 xtc68_source=$work_dir/xtc68
-if ! "$mingw"; then
-  fetch_source https://github.com/xXorAa/make-q68-image make-q68-image
-fi
+fetch_source https://github.com/xXorAa/make-q68-image make-q68-image
+make_q68_image_source=$work_dir/make-q68-image
 git -C sQLux submodule update --init --recursive --depth=1
 
 build_native() {
@@ -313,8 +312,9 @@ if ! "$mingw"; then
   install_command "$qdos_prefix" install -s -m 755 qlzip/qlzip "$qdos_prefix/bin/qlzip"
   (cd qxltool/Unix && ../configure && make -B)
   install_command "$qdos_prefix" install -s -m 755 qxltool/Unix/qxltool "$qdos_prefix/bin/qxltool"
-  make -B -C make-q68-image
-  install_command "$qdos_prefix" install -s -m 755 make-q68-image/make-q68-image "$qdos_prefix/bin/make-q68-image"
+  make -B -C "$make_q68_image_source"
+  install_command "$qdos_prefix" install -s -m 755 \
+    "$make_q68_image_source/make-q68-image" "$qdos_prefix/bin/make-q68-image"
   cmake -S sQLux -B build-native/sqlux -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$qdos_prefix"
   cmake --build build-native/sqlux
@@ -360,6 +360,10 @@ install_mingw_program qlzip/qlzip.exe "$qdos_prefix/bin/qlzip.exe"
   make -B
 )
 install_mingw_program qxltool/NT/qxltool.exe "$qdos_prefix/bin/qxltool.exe"
+
+make -B -C "$make_q68_image_source" CC="$mingw_host-gcc" EXEEXT=.exe
+install_mingw_program "$make_q68_image_source/make-q68-image.exe" \
+  "$qdos_prefix/bin/make-q68-image.exe"
 
 cmake -S sQLux -B build-mingw/sqlux -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$work_dir/sQLux/Toolchain-mingw-w64-x86_64.cmake" \
