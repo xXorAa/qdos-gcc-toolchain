@@ -186,7 +186,7 @@ build_native() {
   if [ "$gcc_version" = 16.2.0 ]; then
     build_binutils "$native_prefix" "$work_dir/$native_build/binutils"
     build_gcc16 "$native_prefix" "$work_dir/$native_build/gcc"
-    runtime_cc='qdos-gcc -std=gnu89 -fno-builtin -fcommon'
+    runtime_cc='qdos-gcc -std=gnu99 -fno-builtin -fcommon'
   else
     runtime_arflags=-rc
     (
