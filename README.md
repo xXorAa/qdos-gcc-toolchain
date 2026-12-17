@@ -13,7 +13,7 @@ for creating Q68 and QL-SD SD card images.
 
 - A Unix-like build host with a POSIX shell, Git, a host GCC, and Make
 - Meson, Ninja, CMake, and gperf
-- SDL2 development files for sQLux and Python 3 to run its MCP launcher
+- SDL3 development files for sQLux and Python 3 to run its MCP launcher
 - The bzip2 development library for the Linux `qlzip` build
 - The zlib development library for the Linux `qxltool` build
 - Network access to GitHub and Codeberg to fetch the component sources
