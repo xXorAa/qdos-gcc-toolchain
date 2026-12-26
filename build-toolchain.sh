@@ -205,6 +205,18 @@ build_native() {
     make -f Makefile.gcc PREFIX="$native_prefix" CC="$runtime_cc" ARFLAGS="$runtime_arflags"
     install_command "$native_prefix" env PREFIX="$native_prefix" make -f Makefile.gcc install
   )
+  # Make the SDK visible through GCC's default target-triplet search paths.
+  install_command "$native_prefix" install -d "$native_prefix/$target"
+  if [ ! -e "$native_prefix/$target/include" ]; then
+    install_command "$native_prefix" ln -s ../share/qdos/include "$native_prefix/$target/include"
+  fi
+  install_command "$native_prefix" install -d "$native_prefix/$target/lib"
+  for sdk_file in "$native_prefix/share/qdos/lib/"*; do
+    [ -f "$sdk_file" ] || continue
+    sdk_name=${sdk_file##*/}
+    install_command "$native_prefix" ln -sfn "../../share/qdos/lib/$sdk_name" \
+      "$native_prefix/$target/lib/$sdk_name"
+  done
   (
     cd "$c68_libcurse_source"
     export PATH="$native_prefix/bin:$PATH"
